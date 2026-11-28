@@ -4,10 +4,6 @@ Give it a YouTube URL, it pulls the transcript and summarizes it: a TL;DR, the
 key points, the topics, and one line on how much of the runtime is filler. The
 model is your local model server by default, or Gemini if you ask for it.
 
-This is the useful part of [defillyt](../defillyt) — the transcript fetcher and
-the model call — extracted into a standalone tool. The feed scraping, the
-four-axis scoring and the database are not here.
-
 ## Setup
 
 ```bash
