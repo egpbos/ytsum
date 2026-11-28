@@ -1,4 +1,4 @@
-# yt-summarize
+# `ytsum` YouTube video summarizer
 
 Give it a YouTube URL, it pulls the transcript and summarizes it: a TL;DR, the
 key points, the topics, and one line on how much of the runtime is filler. The
