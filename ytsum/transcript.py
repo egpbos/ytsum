@@ -23,7 +23,7 @@ from youtube_transcript_api import YouTubeTranscriptApi, YouTubeTranscriptApiExc
 
 DEFAULT_LANGUAGES = ("en",)
 OEMBED_URL = "https://www.youtube.com/oembed"
-_USER_AGENT = "yt-summarize/0.1"
+_USER_AGENT = "ytsum/0.1"
 
 _VIDEO_ID = re.compile(r"^[A-Za-z0-9_-]{11}$")
 

@@ -6,7 +6,7 @@ import json
 import urllib.error
 import urllib.request
 
-USER_AGENT = "yt-summarize/0.1"
+USER_AGENT = "ytsum/0.1"
 
 
 class BackendError(RuntimeError):

@@ -1,7 +1,7 @@
 [workspace]
-name = "yt-summarize"
+name = "ytsum"
 version = "0.1.0"
-description = "Fetch a YouTube transcript and summarize it with Gemini"
+description = "Fetch a YouTube transcript and summarize it with a local model or Gemini"
 authors = ["P252012"]
 channels = ["conda-forge"]
 platforms = ["osx-arm64"]

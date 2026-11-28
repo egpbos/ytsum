@@ -1,4 +1,4 @@
-"""yt-summarize: transcript in, summary out.
+"""ytsum: transcript in, summary out.
 
     from ytsum import get_transcript, summarize
 
