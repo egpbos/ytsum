@@ -1,16 +1,12 @@
 # yt-summarize
 
-Give it a YouTube transcript, it returns a TL;DR, the key points, the topics,
-and one line on how much of the runtime is filler. The model is your local model
-server by default, or Gemini if you ask for it.
+Give it a YouTube URL, it pulls the transcript and summarizes it: a TL;DR, the
+key points, the topics, and one line on how much of the runtime is filler. The
+model is your local model server by default, or Gemini if you ask for it.
 
 This is the useful part of [defillyt](../defillyt) — the transcript fetcher and
 the model call — extracted into a standalone tool. The feed scraping, the
 four-axis scoring and the database are not here.
-
-There are two front ends: a command line tool and a single HTML page. The page
-runs entirely in the browser and talks to your own model server. The CLI fetches
-the transcript for you.
 
 ## Setup
 
@@ -19,11 +15,12 @@ cp .env.example .env
 pixi install
 ```
 
-## Command line
+## Use it
 
 ```bash
 pixi run ytsum "https://youtu.be/dQw4w9WgXcQ"
 pixi run ytsum dQw4w9WgXcQ --show-transcript
+pixi run ytsum "https://youtu.be/dQw4w9WgXcQ" --json
 pixi run ytsum "https://youtu.be/dQw4w9WgXcQ" --raw-transcript > talk.txt
 pixi run ytsum --transcript-file talk.txt --title "A talk"
 cat talk.txt | pixi run ytsum --stdin
@@ -57,54 +54,8 @@ summary. The result says `summarized in 3 parts, the whole transcript`.
 Use `--no-chunk` to send only the first and the last part instead. The output
 then says how many characters were dropped.
 
-## The web page
-
-```bash
-pixi run web --open        # writes web/index.html and opens it
-```
-
-The page does everything in the browser:
-
-1. It reads a transcript you paste, or a `.vtt`, `.srt` or `.txt` file you pick.
-2. It POSTs that text to the model server you name.
-3. It splits long transcripts into parts and combines the parts, in JavaScript.
-4. It shows the summary, and gives you Copy as markdown and Download markdown.
-
-Settings stay in `localStorage` on your machine. With the local back end, the
-transcript only goes to your own model server.
-
-### Publishing on GitHub Pages
-
-```bash
-pixi run pages             # writes index.html at the repository root
-git add index.html && git commit -m "Add the web page"
-```
-
-Then turn on Pages for the repository (Settings → Pages → source: main branch,
-root), and open `https://<your-user>.github.io/yt-summarize/`.
-
-Your model server must accept that page's origin, or the browser blocks the
-call. The page prints the exact flag when the connection fails:
-
-| server | flag |
-| --- | --- |
-| Splash | `--allowed-origin https://<your-user>.github.io` |
-| Ollama | `OLLAMA_ORIGINS=https://<your-user>.github.io ollama serve` |
-| llama.cpp | `--cors-origins https://<your-user>.github.io` |
-
-### What the page cannot do
-
-It cannot fetch a transcript from YouTube. YouTube sends no CORS headers, and
-captions now need a signed poToken, so no browser page on another domain can
-read them. Two ways to get the text:
-
-1. Open the video, click More, then Show transcript, and copy the text.
-2. Run `pixi run ytsum <url> --raw-transcript > talk.txt` and choose that file
-   on the page.
-
-If you use the Gemini back end on a public page, the API key is visible to
-anyone who opens it. Put a key you are willing to spend there, or keep the page
-for personal use.
+The limit is high enough for a three-hour video on the local model, which takes
+229,376 input tokens. Raise it with `--max-chars` if you need more.
 
 ## Use it as a library
 
@@ -128,11 +79,18 @@ print(summary.tldr, summary.key_points)
 | `ytsum/transcript.py` | URL → video id → transcript text | `youtube_transcript_api` |
 | `ytsum/format.py` | render the result for a terminal | no |
 | `ytsum/cli.py` | argument parsing and the main loop | no |
-| `ytsum/web.py` | injects the prompt and the defaults into the page | no |
-| `web/` | the page and its JS mirror | a browser |
 
-The prompt, the payload and the JSON parsing live in one place. `pixi run web`
-copies them into the page, so the CLI and the browser cannot drift apart.
+The core takes plain text and returns a dataclass, and each back end reaches its
+model with one POST. Nothing in `prompts.py`, `summary.py` or `format.py`
+touches a filesystem, a database or a server.
+
+## Branches
+
+`pb/web-experiment` holds a single-file browser page that calls the model server
+from the page. It works, but a page on another domain cannot read a YouTube
+transcript: YouTube sends no CORS headers and captions need a signed poToken, so
+you must paste the transcript yourself. That makes the page less useful than the
+CLI, and the branch is there in case the idea is worth reviving later.
 
 ## Checks
 
