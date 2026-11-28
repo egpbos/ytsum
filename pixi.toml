@@ -1,0 +1,21 @@
+[workspace]
+name = "yt-summarize"
+version = "0.1.0"
+description = "Fetch a YouTube transcript and summarize it with Gemini"
+authors = ["P252012"]
+channels = ["conda-forge"]
+platforms = ["osx-arm64"]
+
+[dependencies]
+python = ">=3.12"
+youtube-transcript-api = ">=1.2.5"
+yt-dlp = ">=2025.1"
+pytest = ">=8.0"
+ruff = ">=0.8"
+
+[tasks]
+ytsum = "python -m ytsum"
+test = "python -m pytest"
+lint = "ruff check ytsum tests"
+web = "python -m ytsum.web --out web/index.html"
+pages = "python -m ytsum.web --out index.html"

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>YT Summarize</title>
+    <style>
+      /* CSS */
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>YT Summarize</h1>
+      <p class="lede">
+        Paste a transcript, get a TL;DR, the key points, the topics and a line on
+        how much of it is filler. The model runs on your own machine: the page sends
+        the transcript only to the server you point it at.
+      </p>
+
+      <form id="form">
+        <section class="panel">
+          <h2>Model</h2>
+          <label>
+            Model
+            <select id="backend">
+              <option value="local">Local model server</option>
+              <option value="gemini">Gemini</option>
+            </select>
+          </label>
+
+          <div class="row">
+            <label>
+              Server URL
+              <input id="baseUrl" />
+            </label>
+            <label>
+              Model
+              <input id="model" />
+            </label>
+          </div>
+
+          <label>
+            Gemini API key (Gemini only)
+            <input id="key" type="password" placeholder="AIza..." autocomplete="off" />
+          </label>
+
+          <button type="button" id="check">Check connection</button>
+          <p id="checkStatus" class="status"></p>
+        </section>
+
+        <section class="panel">
+          <h2>Transcript</h2>
+          <label>
+            Transcript
+            <textarea id="transcript" rows="10" placeholder="Paste the transcript here…"></textarea>
+          </label>
+
+          <div class="row">
+            <input type="file" id="file" accept=".vtt,.srt,.txt" />
+            <label>
+              Characters per part
+              <input type="number" id="maxChars" min="1000" />
+            </label>
+          </div>
+
+          <p class="hint">
+            YouTube does not let a page fetch a transcript, so you bring it in
+            yourself: open the video, click More, then Show transcript, and copy
+            the text. Or save it with
+            <code>ytsum &lt;url&gt; --raw-transcript &gt; talk.txt</code> and choose
+            that file here.
+          </p>
+        </section>
+
+        <button type="submit" id="summarize">Summarize</button>
+      </form>
+
+      <section id="result" hidden>
+        <h2>TL;DR</h2>
+        <p id="tldr"></p>
+
+        <h2>Key points</h2>
+        <ul id="points"></ul>
+
+        <p id="topics"></p>
+        <p id="filler"></p>
+        <p id="meta"></p>
+
+        <div class="row">
+          <button type="button" id="copy">Copy as markdown</button>
+          <button type="button" id="download">Download markdown</button>
+        </div>
+
+        <details id="raw">
+          <summary>Model response</summary>
+          <pre id="rawText"></pre>
+        </details>
+      </section>
+
+      <p id="status" role="status"></p>
+    </main>
+
+    <script>
+      /* JS */
+    </script>
+  </body>
+</html>
