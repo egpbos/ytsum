@@ -55,7 +55,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="auto picks Gemini when GEMINI_API_KEY is set, otherwise the local model (default: %(default)s)",
     )
     parser.add_argument("--lang", default=os.getenv("YTSUM_LANGUAGES", "en"), help="preferred transcript languages, comma separated (default: en)")
-    parser.add_argument("--model", default=os.getenv("YTSUM_MODEL"), help="model name for the chosen backend")
+    parser.add_argument("--model", default=os.getenv("YTSUM_MODEL"), help="model name for the chosen backend (default: the model the local server serves)")
     parser.add_argument("--base-url", default=os.getenv("YTSUM_LOCAL_URL", LOCAL_BASE_URL), help="local model server (default: %(default)s)")
     parser.add_argument("--api-key", default=os.getenv("GEMINI_API_KEY", ""), help="Gemini key, or the bearer token for a local server that needs one")
     parser.add_argument("--max-chars", type=int, default=MAX_TRANSCRIPT_CHARS, help="longer transcripts are summarized in parts of this size (default: %(default)s)")

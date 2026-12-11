@@ -7,7 +7,6 @@ module, so the two front ends can never drift apart.
 DEFAULT_BACKEND = "auto"
 GEMINI_MODEL = "gemini-3.5-flash"
 LOCAL_BASE_URL = "http://127.0.0.1:8000/v1"
-LOCAL_MODEL = "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF:Q2_0"
 
 MAX_TRANSCRIPT_CHARS = 200_000
 MAX_DESCRIPTION_CHARS = 2_000

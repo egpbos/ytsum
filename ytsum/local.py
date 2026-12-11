@@ -6,11 +6,12 @@ endpoint: Splash, llama.cpp, Ollama, LM Studio.
 
 from __future__ import annotations
 
+import json
 import urllib.error
 import urllib.request
 
 from .http import BackendError, post_json
-from .prompts import LOCAL_BASE_URL, LOCAL_MODEL, MAX_TRANSCRIPT_CHARS, SYSTEM_PROMPT, build_user_prompt
+from .prompts import LOCAL_BASE_URL, MAX_TRANSCRIPT_CHARS, SYSTEM_PROMPT, build_user_prompt
 from .summary import Summary, parse_summary, truncate
 
 
@@ -23,11 +24,29 @@ def server_ready(base_url: str) -> bool:
         return False
 
 
+def list_models(base_url: str) -> list[str]:
+    """Ask the server which models it serves. An empty list when it does not answer."""
+    try:
+        with urllib.request.urlopen(f"{base_url.rstrip('/')}/models", timeout=5) as response:
+            data = json.loads(response.read().decode("utf-8"))
+    except (urllib.error.URLError, OSError, ValueError):
+        return []
+    return [model["id"] for model in data.get("data", []) if model.get("id")]
+
+
+def discover_model(base_url: str) -> str:
+    """The model the server serves. Raises when the server has none."""
+    models = list_models(base_url)
+    if not models:
+        raise BackendError(f"no model at {base_url}. Start the server, or pass --model.")
+    return models[0]
+
+
 def build_payload(
     transcript: str,
     title: str | None = None,
     description: str | None = None,
-    model: str = LOCAL_MODEL,
+    model: str | None = None,
     max_chars: int = MAX_TRANSCRIPT_CHARS,
     max_output_tokens: int = 3000,
 ) -> dict:
@@ -64,12 +83,13 @@ def summarize(
     title: str | None = None,
     description: str | None = None,
     base_url: str = LOCAL_BASE_URL,
-    model: str = LOCAL_MODEL,
+    model: str | None = None,
     api_key: str | None = None,
     max_chars: int = MAX_TRANSCRIPT_CHARS,
     max_output_tokens: int = 3000,
     timeout: float = 180.0,
 ) -> Summary:
+    model = model or discover_model(base_url)
     payload = build_payload(transcript, title, description, model, max_chars, max_output_tokens)
     summary = parse_summary(generate_text(payload, base_url, api_key, timeout), model, "local")
     summary.dropped_chars = truncate(transcript, max_chars)[1]

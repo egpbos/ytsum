@@ -26,7 +26,7 @@ cat talk.txt | pixi run ytsum --stdin
 | --- | --- |
 | `--backend auto\|gemini\|local` | which model answers. `auto` uses the local server when it answers |
 | `--base-url URL` | address of the local model server |
-| `--model NAME` | model name for the chosen back end |
+| `--model NAME` | model name for the chosen back end. The local back end asks the server which model it serves, so you rarely need this |
 | `--api-key KEY` | Gemini key, or the bearer token a local server needs |
 | `--max-tokens N` | answer length limit (1200 Gemini, 3000 local) |
 | `--timeout SECONDS` | wait for the model (60 Gemini, 180 local) |
@@ -50,8 +50,8 @@ summary. The result says `summarized in 3 parts, the whole transcript`.
 Use `--no-chunk` to send only the first and the last part instead. The output
 then says how many characters were dropped.
 
-The limit is high enough for a three-hour video on the local model, which takes
-229,376 input tokens. Raise it with `--max-chars` if you need more.
+The default limit, 200,000 characters, is about 50,000 tokens. Make sure your
+model's context window covers it. Raise `--max-chars` if you need more.
 
 ## Use it as a library
 
