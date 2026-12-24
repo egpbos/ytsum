@@ -10,7 +10,7 @@ def test_local_payload_is_a_chat_completion_request():
     assert payload["model"] == "m"
     assert payload["messages"][0] == {"role": "system", "content": SYSTEM_PROMPT}
     assert "Transcript:\nthe whole video" in payload["messages"][1]["content"]
-    assert payload["max_tokens"] == 3000
+    assert payload["max_tokens"] == 8000
 
 
 def test_both_back_ends_send_the_same_text():
@@ -20,14 +20,28 @@ def test_both_back_ends_send_the_same_text():
     assert gemini_payload["contents"][0]["parts"][0]["text"] == local_payload["messages"][1]["content"]
 
 
-def test_empty_answer_from_the_local_model_is_an_error(monkeypatch):
+def test_a_truncated_answer_is_asked_again_with_a_larger_budget(monkeypatch):
+    seen = []
+
+    def fake_post(url, payload, timeout, headers):
+        seen.append(payload["max_tokens"])
+        if len(seen) == 1:
+            return {"choices": [{"message": {"content": None}, "finish_reason": "length"}]}
+        return {"choices": [{"message": {"content": "here it is"}}]}
+
+    monkeypatch.setattr(local, "post_json", fake_post)
+    assert local.generate_text({"max_tokens": 100}, "http://127.0.0.1:8000/v1") == "here it is"
+    assert seen == [100, 200]
+
+
+def test_a_truncated_answer_stops_at_the_ceiling(monkeypatch):
     monkeypatch.setattr(
         local,
         "post_json",
         lambda url, payload, timeout, headers: {"choices": [{"message": {"content": None}, "finish_reason": "length"}]},
     )
     with pytest.raises(BackendError, match="max-tokens"):
-        local.generate_text({}, "http://127.0.0.1:8000/v1")
+        local.generate_text({"max_tokens": local.MAX_OUTPUT_TOKENS_CEILING}, "http://127.0.0.1:8000/v1")
 
 
 def test_discover_model_picks_the_first_one(monkeypatch):

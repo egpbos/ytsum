@@ -48,7 +48,7 @@ def build_payload(
     description: str | None = None,
     model: str | None = None,
     max_chars: int = MAX_TRANSCRIPT_CHARS,
-    max_output_tokens: int = 3000,
+    max_output_tokens: int = 8000,
 ) -> dict:
     cut, _ = truncate(transcript, max_chars)
     return {
@@ -62,20 +62,38 @@ def build_payload(
     }
 
 
+MAX_OUTPUT_TOKENS_CEILING = 32_000
+
+
 def generate_text(payload: dict, base_url: str, api_key: str | None = None, timeout: float = 180.0) -> str:
+    """Ask the server for an answer.
+
+    A reasoning model spends its token budget thinking before it answers, so a
+    short budget comes back empty with finish_reason "length". Double the
+    budget and ask again, up to MAX_OUTPUT_TOKENS_CEILING.
+    """
     url = f"{base_url.rstrip('/')}/chat/completions"
     headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
-    data = post_json(url, payload, timeout, headers)
+    max_tokens = payload.get("max_tokens", 8000)
 
-    choices = data.get("choices") or []
-    if not choices:
-        raise BackendError("the model server returned no answer")
+    while True:
+        data = post_json(url, payload, timeout, headers)
+        choices = data.get("choices") or []
+        if not choices:
+            raise BackendError("the model server returned no answer")
 
-    content = (choices[0].get("message") or {}).get("content")
-    if not content:
-        reason = choices[0].get("finish_reason", "unknown")
-        raise BackendError(f"the model produced no answer ({reason}). Raise --max-tokens or lower --max-chars.")
-    return content.strip()
+        choice = choices[0]
+        content = (choice.get("message") or {}).get("content")
+        if content:
+            return content.strip()
+
+        if choice.get("finish_reason") != "length" or max_tokens >= MAX_OUTPUT_TOKENS_CEILING:
+            raise BackendError(
+                f"the model produced no answer ({choice.get('finish_reason', 'unknown')}). Raise --max-tokens or lower --max-chars."
+            )
+
+        max_tokens = min(max_tokens * 2, MAX_OUTPUT_TOKENS_CEILING)
+        payload["max_tokens"] = max_tokens
 
 
 def summarize(
@@ -86,7 +104,7 @@ def summarize(
     model: str | None = None,
     api_key: str | None = None,
     max_chars: int = MAX_TRANSCRIPT_CHARS,
-    max_output_tokens: int = 3000,
+    max_output_tokens: int = 8000,
     timeout: float = 180.0,
 ) -> Summary:
     model = model or discover_model(base_url)

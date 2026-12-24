@@ -60,7 +60,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--api-key", default=os.getenv("GEMINI_API_KEY", ""), help="Gemini key, or the bearer token for a local server that needs one")
     parser.add_argument("--max-chars", type=int, default=MAX_TRANSCRIPT_CHARS, help="longer transcripts are summarized in parts of this size (default: %(default)s)")
     parser.add_argument("--no-chunk", action="store_true", help="summarize only the start and the end of a very long transcript, instead of every part of it")
-    parser.add_argument("--max-tokens", type=int, help="answer length limit (default: 1200 for Gemini, 3000 for a local model)")
+    parser.add_argument("--max-tokens", type=int, help="answer length limit (default: 1200 for Gemini, 8000 for a local model)")
     parser.add_argument("--timeout", type=float, help="seconds to wait for the model (default: 60 Gemini, 180 local)")
 
     parser.add_argument("--no-summary", action="store_true", help="fetch the transcript but do not call a model")

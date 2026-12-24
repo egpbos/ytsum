@@ -28,7 +28,7 @@ cat talk.txt | pixi run ytsum --stdin
 | `--base-url URL` | address of the local model server |
 | `--model NAME` | model name for the chosen back end. The local back end asks the server which model it serves, so you rarely need this |
 | `--api-key KEY` | Gemini key, or the bearer token a local server needs |
-| `--max-tokens N` | answer length limit (1200 Gemini, 3000 local) |
+| `--max-tokens N` | answer length limit (1200 Gemini, 8000 local) |
 | `--timeout SECONDS` | wait for the model (60 Gemini, 180 local) |
 | `--lang en,de` | preferred transcript languages, then any language YouTube has |
 | `--max-chars 200000` | longer transcripts are summarized in parts of that size |
